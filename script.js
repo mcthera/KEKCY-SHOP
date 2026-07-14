@@ -266,20 +266,32 @@ function normalizeCategoryValue(value) {
     .replace(/[^a-z0-9]+/g, '');
 }
 
+function getCategoryFilterKey(value) {
+  const normalizedValue = normalizeCategoryValue(value);
+  const aliases = {
+    classyshirts: 'classyshirt',
+    classyshirt: 'classyshirt',
+    summerwear: 'summerwears',
+    summerwears: 'summerwears',
+    politicalsuits: 'politicalsuits',
+    officialpants: 'officialpants',
+    kaftans: 'kaftans'
+  };
+
+  return aliases[normalizedValue] || normalizedValue;
+}
+
 function populateCategoryFilterOptions() {
   const categorySelect = document.getElementById('category-filter');
   if (!categorySelect) return;
 
   const options = [
     { value: 'All', label: 'All Categories' },
-    { value: 'Electronics', label: 'ELECTRONICS' },
-    { value: 'clothing', label: 'CLOTHING' },
-    { value: 'furniture', label: 'FURNITURE' },
-    { value: 'fragrance', label: 'PERFUMES' },
-    { value: 'computers', label: 'LAPTOPS' },
-    { value: 'telephony', label: 'PHONES' },
-    { value: 'accessories', label: 'OTHER GADGETS' },
-    { value: 'others', label: 'OTHERS' }
+    { value: 'KAFTANS', label: 'KAFTANS' },
+    { value: 'POLITICAL SUITS', label: 'POLITICAL SUITS' },
+    { value: 'CLASSY SHIRT', label: 'CLASSY SHIRT' },
+    { value: 'OFFICIAL PANTS', label: 'OFFICIAL PANTS' },
+    { value: 'SUMMER WEARS', label: 'SUMMER WEARS' }
   ];
 
   categorySelect.innerHTML = '';
@@ -298,13 +310,13 @@ function filterProducts() {
   const categorySelect = document.getElementById('category-filter');
   const searchTerm = (searchInput?.value || '').trim().toLowerCase();
   const selectedCategory = (categorySelect?.value || 'All');
-  const selectedCategoryKey = normalizeCategoryValue(selectedCategory);
+  const selectedCategoryKey = selectedCategory === 'All' ? 'all' : getCategoryFilterKey(selectedCategory);
 
   const filteredProducts = allProducts.filter((product) => {
     const name = (product.name || '').toLowerCase();
     const description = (product.description || '').toLowerCase();
     const category = (product.category || 'Others');
-    const categoryKey = normalizeCategoryValue(category);
+    const categoryKey = getCategoryFilterKey(category);
 
     const matchesSearch = !searchTerm || name.includes(searchTerm) || description.includes(searchTerm) || category.includes(searchTerm);
     const matchesCategory = selectedCategoryKey === 'all' || categoryKey === selectedCategoryKey;
